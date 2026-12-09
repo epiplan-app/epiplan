@@ -5,7 +5,7 @@ weekly grid, registration advice, moulinette (exams), Teams announcements, proje
 French UI. Rust crate `planning-app` (lib `planning_app_lib`), npm package `planning`, Tauri identifier
 `local.planning.Planning` (Android: `io.github.luckythecookie.epiplan`, `tauri.android.conf.json`).
 Companion to the Python `epiplan` tools (same `~/.config/epiplan/` files and token file).
-This repo (LuckyTheCookie/epiplan-android) follows LriMathis/planning-app as `upstream`.
+This repo (epiplan-app/epiplan) follows LriMathis/planning-app as `upstream`.
 
 ## Commands
 

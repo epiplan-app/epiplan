@@ -15,7 +15,7 @@ signe avec ton identifiant Apple gratuit et la renouvelle tout seul avant les 7 
 1. Installe SideStore une fois en suivant [son guide](https://docs.sidestore.io) (il faut un
    ordinateur pour cette étape seulement).
 2. Sur l'iPhone, télécharge `epiplan-ios-unsigned.ipa` depuis les
-   [Releases](https://github.com/LriMathis/planning-app/releases).
+   [Releases](https://github.com/epiplan-app/epiplan/releases).
 3. Dans SideStore : **My Apps**, **+**, puis choisis le fichier.
 4. La première fois : Réglages › Général › VPN et gestion de l'appareil, fais confiance à ton
    identifiant ; sur iOS 16 ou plus, active aussi Réglages › Confidentialité et sécurité › Mode
@@ -30,7 +30,7 @@ par la CI macOS (`.github/workflows/ios.yml`) à chaque push sur `main` et attac
 
 ### Installer l'APK
 
-1. Sur le téléphone, ouvre la page [Releases](https://github.com/LriMathis/planning-app/releases)
+1. Sur le téléphone, ouvre la page [Releases](https://github.com/epiplan-app/epiplan/releases)
    et télécharge `Epiplan-<version>-arm64.apk` (presque tous les téléphones récents) ou
    `Epiplan-<version>-universal.apk` (tous les processeurs, plus lourd).
 2. Ouvre le fichier. Android demande d'autoriser l'installation depuis le navigateur ou le
@@ -148,7 +148,7 @@ sudo apt install build-essential curl wget file libwebkit2gtk-4.1-dev libxdo-dev
   libayatana-appindicator3-dev librsvg2-dev
 curl https://sh.rustup.rs -sSf | sh          # Rust
 # Node.js 20 ou plus récent (nvm, ou le paquet de nodesource)
-git clone https://github.com/LriMathis/planning-app.git   # dépôt privé : il faut y avoir accès
+git clone https://github.com/epiplan-app/epiplan.git   # dépôt public
 cd planning-app                                            # toutes les commandes suivantes, depuis ce dossier
 npm ci
 npx tauri build --bundles deb                 # puis : sudo apt install ./target/release/bundle/deb/*.deb
@@ -167,7 +167,7 @@ Lancement à la connexion : Paramètres › Démarrage.
 
 ```sh
 sudo pacman -S --needed webkit2gtk-4.1 libappindicator-gtk3 librsvg rust nodejs npm
-git clone https://github.com/LriMathis/planning-app.git   # dépôt privé : il faut y avoir accès
+git clone https://github.com/epiplan-app/epiplan.git   # dépôt public
 cd planning-app                                            # toutes les commandes suivantes, depuis ce dossier
 npm ci
 ./install-linux.sh
