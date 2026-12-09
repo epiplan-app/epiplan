@@ -46,6 +46,8 @@ export interface Prefs {
   notifyMouli: boolean;
   /** New Teams posts as a popup window, like reminders ("none": system notification). */
   teamsPopupStyle: PopupStyle;
+  /** Look for a new version on GitHub (at start and every few hours). */
+  checkUpdates: boolean;
   hourStart: number;
   hourEnd: number;
   /** Look the prefs were saved with: 2 = the HeroUI redesign (see loadPrefs). */
@@ -67,6 +69,7 @@ export const DEFAULT_PREFS: Prefs = {
   notifyTeams: true,
   notifyMouli: true,
   teamsPopupStyle: "none",
+  checkUpdates: true,
   hourStart: 8,
   hourEnd: 19,
   look: 2,

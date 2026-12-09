@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 1.1.0 — à publier
+
+- **Mises à jour dans l'appli** : au démarrage, puis toutes les 6 heures, Epiplan cherche une nouvelle version sur GitHub et affiche « Nouvelle mise à jour trouvée » avec les notes de la version. Boutons « Installer », « Plus tard » et « Ignorer cette version ». Paramètres › Mises à jour : « Chercher maintenant » et un interrupteur pour la recherche automatique.
+- **Linux** : le binaire est téléchargé, vérifié (empreinte SHA-256 donnée par GitHub), remplace l'ancien, et l'appli redémarre. Pour un AppImage ou un paquet (.deb, .rpm), la popup renvoie vers la page de la release.
+- **Android** : l'APK est téléchargé puis remis à l'installateur d'Android, qui demande de confirmer (Android n'autorise pas une installation sans ce geste). Il doit être signé avec la même clé que l'appli installée.
+- **iPhone** : la popup ouvre SideStore avec l'adresse du `.ipa` ; SideStore le signe et l'installe. Une appli iPhone ne peut pas s'installer toute seule.
+- Seuls les fichiers de la release du dépôt epiplan-app/epiplan sont téléchargés, et l'adresse ne vient jamais de l'interface.
+- Les versions antérieures à la 1.1.0 n'ont pas cette fonction : la première installation de la 1.1.0 se fait à la main.
+
 ## 1.0.1 — 2026-12-09
 
 Android et iPhone rejoignent le repo principal : une seule base de code, trois builds (Linux, Android, iPhone) dans chaque release.

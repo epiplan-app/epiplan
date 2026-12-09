@@ -9,6 +9,7 @@ import {
 import { DEFAULT_PREFS, isLinux, POPUP_STYLES, THEMES, usePrefs } from "../lib/prefs";
 import { isAndroid, isIOS, isMobile } from "../lib/platform";
 import { SHORTCUTS } from "../lib/shortcuts";
+import type { useUpdates } from "../lib/updates";
 import { TeamsSettings } from "../components/TeamsSettings";
 import { AccountSettings } from "../components/AccountSettings";
 import { ProjectsSettings } from "../components/ProjectsSettings";
@@ -24,7 +25,7 @@ import {
 } from "../components/ui";
 import { Check } from "lucide-react";
 
-type Props = { writes: boolean; toast: (text: string) => void; onChanged: () => void };
+type Props = { writes: boolean; toast: (text: string) => void; onChanged: () => void; updates: ReturnType<typeof useUpdates> };
 
 
 /** A reminder 5 min ahead, to see the chosen style (id 0: "Voir" only shows the app). */
@@ -69,7 +70,7 @@ const HOURS = Array.from({ length: 24 }, (_, h) => ({
     label: `${h}:00`,
 }));
 
-export function Settings({ writes, toast, onChanged }: Props) {
+export function Settings({ writes, toast, onChanged, updates }: Props) {
     const { prefs, setPrefs } = usePrefs();
     const [perm, setPerm] = useState<Permission>("unknown");
     const [autostart, setAutostart] = useState<Awaited<ReturnType<typeof api.autostartState>> | null>(null);
@@ -306,6 +307,35 @@ export function Settings({ writes, toast, onChanged }: Props) {
             <TeamsSettings toast={toast} />
 
             {!isMobile && <ProjectsSettings toast={toast} onChanged={onChanged} />}
+
+            <Section title="Mises à jour">
+                <FieldRow
+                    label={`Epiplan ${__APP_VERSION__}`}
+                    hint={
+                        isIOS
+                            ? "Une nouvelle version s'installe avec SideStore, qui garde l'appli à jour avec ton identifiant Apple."
+                            : isAndroid
+                              ? "Une nouvelle version se télécharge ici, puis Android te demande de confirmer l'installation."
+                              : "Une nouvelle version se télécharge et remplace l'appli, qui redémarre."
+                    }
+                >
+                    <Button
+                        variant="neutral"
+                        disabled={updates.checking}
+                        onClick={() =>
+                            void updates.check(true).then((r) => {
+                                if (r === "none") toast("Epiplan est à jour");
+                                else if (r === "error") toast("Impossible de chercher les mises à jour");
+                            })
+                        }
+                    >
+                        {updates.checking ? "Recherche…" : "Chercher maintenant"}
+                    </Button>
+                </FieldRow>
+                <FieldRow label="Chercher automatiquement" hint="Au démarrage, puis toutes les 6 heures. La recherche contacte GitHub, rien d'autre n'est envoyé.">
+                    <Switch label="Chercher les mises à jour automatiquement" checked={prefs.checkUpdates} onChange={(v) => setPrefs({ checkUpdates: v })} />
+                </FieldRow>
+            </Section>
 
             <Section title="Général">
                 <FieldRow label="Page d'ouverture">

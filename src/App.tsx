@@ -2,6 +2,8 @@ import { listen } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { EventDialog } from "./components/EventDialog";
 import { SignIn } from "./components/SignIn";
+import { UpdatePrompt } from "./components/UpdatePrompt";
+import { useUpdates } from "./lib/updates";
 import { notify as desktopNotify } from "./lib/notify";
 import { Palette, ShortcutsHelp, type Command } from "./components/Palette";
 import { BottomNav, NAV, PhoneNav, Sidebar, type Page } from "./components/Sidebar";
@@ -43,6 +45,7 @@ export default function App() {
   const [rules, setRules] = useState<Rules | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [writes, setWrites] = useState(false);
+  const updates = useUpdates(prefs.checkUpdates);
   const [version, setVersion] = useState(0);
   const [openId, setOpenId] = useState<number | null>(null);
   /** The open activity came from "S'inscrire" in Propositions: its sheet starts the check by itself. */
@@ -401,7 +404,7 @@ export default function App() {
                     }}
                   />
                 )}
-                {page === "settings" && <Settings writes={writes} toast={notify} onChanged={refresh} />}
+                {page === "settings" && <Settings writes={writes} toast={notify} onChanged={refresh} updates={updates} />}
               </div>
             )}
           </main>
@@ -425,6 +428,15 @@ export default function App() {
           <Palette commands={commands} items={upcoming} onOpenEvent={(id) => openEvent(id)} onClose={() => setOverlay(null)} />
         )}
         {overlay === "help" && <ShortcutsHelp onClose={() => setOverlay(null)} />}
+        {updates.update && (
+          <UpdatePrompt
+            update={updates.update}
+            install={updates.install}
+            onInstall={updates.start}
+            onLater={updates.later}
+            onSkip={updates.skip}
+          />
+        )}
         {toast && (
           <Toast
             text={toast.text}

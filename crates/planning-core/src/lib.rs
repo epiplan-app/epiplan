@@ -13,4 +13,5 @@ pub mod projects;
 pub mod rules;
 pub mod settings;
 pub mod teams;
+pub mod update;
 pub mod workspace;

@@ -7,6 +7,13 @@ Ce repo suit [LriMathis/planning-app](https://github.com/LriMathis/planning-app)
 bureau d'origine, et y ajoute les cibles Android et iOS de Tauri 2. Le code est le même : l'appli de bureau
 se compile toujours depuis ce repo, à l'identique.
 
+## Mises à jour
+
+À partir de la 1.1.0, Epiplan cherche seul les nouvelles versions (Paramètres › Mises à jour) et
+propose de les installer : sur Linux le binaire est remplacé et l'appli redémarre, sur Android le
+système d'installation demande de confirmer, sur iPhone SideStore prend le relais. Seuls les
+fichiers des releases de ce dépôt sont téléchargés.
+
 ## iPhone
 
 Pas d'App Store : l'appli s'installe avec [SideStore](https://sidestore.io) (ou AltStore), qui la

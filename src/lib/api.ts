@@ -2,6 +2,7 @@ import { invoke as tauriInvoke } from "@tauri-apps/api/core";
 import { frenchError } from "./errors";
 import type {
   ActionResult,
+  UpdateInfo,
   Advice,
   EventDetail,
   ModuleView,
@@ -159,6 +160,11 @@ export const api = {
   teamsSetRelay: (relayUrl: string | null) => invoke<void>("teams_set_relay", { relayUrl }),
   /** Asks the shared relay for this student's own key and saves the URL it returns. */
   teamsRequestRelay: () => invoke<void>("teams_request_relay"),
+  /** Looks for a newer release on GitHub; null when up to date. */
+  updateCheck: () => invoke<UpdateInfo | null>("update_check"),
+  /** Installs the update found by the last check (the app restarts on Linux). */
+  updateInstall: () => invoke<void>("update_install"),
+  updateOpenPage: () => invoke<void>("update_open_page"),
   teamsSetTodo:(enabled: boolean) => invoke<void>("teams_set_todo", { enabled }),
   teamsPosts: () => invoke<TeamsPost[]>("teams_posts"),
   teamsAuto: () => invoke<AutoPick>("teams_auto"),
