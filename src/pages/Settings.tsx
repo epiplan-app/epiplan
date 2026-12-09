@@ -10,6 +10,7 @@ import { DEFAULT_PREFS, isLinux, POPUP_STYLES, THEMES, usePrefs } from "../lib/p
 import { isAndroid, isIOS, isMobile } from "../lib/platform";
 import { SHORTCUTS } from "../lib/shortcuts";
 import type { useUpdates } from "../lib/updates";
+import { useWatches } from "../lib/wear";
 import { TeamsSettings } from "../components/TeamsSettings";
 import { AccountSettings } from "../components/AccountSettings";
 import { ProjectsSettings } from "../components/ProjectsSettings";
@@ -25,7 +26,7 @@ import {
 } from "../components/ui";
 import { Check } from "lucide-react";
 
-type Props = { writes: boolean; toast: (text: string) => void; onChanged: () => void; updates: ReturnType<typeof useUpdates> };
+type Props = { writes: boolean; toast: (text: string) => void; onChanged: () => void; updates: ReturnType<typeof useUpdates>; watchSync: (force?: boolean) => Promise<string | null> };
 
 
 /** A reminder 5 min ahead, to see the chosen style (id 0: "Voir" only shows the app). */
@@ -70,7 +71,8 @@ const HOURS = Array.from({ length: 24 }, (_, h) => ({
     label: `${h}:00`,
 }));
 
-export function Settings({ writes, toast, onChanged, updates }: Props) {
+export function Settings({ writes, toast, onChanged, updates, watchSync }: Props) {
+    const watches = useWatches();
     const { prefs, setPrefs } = usePrefs();
     const [perm, setPerm] = useState<Permission>("unknown");
     const [autostart, setAutostart] = useState<Awaited<ReturnType<typeof api.autostartState>> | null>(null);
@@ -307,6 +309,27 @@ export function Settings({ writes, toast, onChanged, updates }: Props) {
             <TeamsSettings toast={toast} />
 
             {!isMobile && <ProjectsSettings toast={toast} onChanged={onChanged} />}
+
+            {isAndroid && (
+                <Section title="Montre">
+                    <FieldRow
+                        label={watches.names === null ? "Recherche de la montre…" : watches.names.length > 0 ? `Connectée : ${watches.names.join(", ")}` : "Aucune montre connectée"}
+                        hint="L'appli Epiplan pour Wear OS affiche ton prochain cours (tuile, complication) avec le planning envoyé d'ici : à l'ouverture, toutes les 10 minutes, et avec le bouton."
+                    >
+                        <Button
+                            variant="neutral"
+                            onClick={() =>
+                                void watchSync(true).then((error) => {
+                                    toast(error ?? "Planning envoyé à la montre");
+                                    watches.reload();
+                                })
+                            }
+                        >
+                            Envoyer maintenant
+                        </Button>
+                    </FieldRow>
+                </Section>
+            )}
 
             <Section title="Mises à jour">
                 <FieldRow

@@ -4,6 +4,7 @@ import { EventDialog } from "./components/EventDialog";
 import { SignIn } from "./components/SignIn";
 import { UpdatePrompt } from "./components/UpdatePrompt";
 import { useUpdates } from "./lib/updates";
+import { useWatchSync } from "./lib/wear";
 import { notify as desktopNotify } from "./lib/notify";
 import { Palette, ShortcutsHelp, type Command } from "./components/Palette";
 import { BottomNav, NAV, PhoneNav, Sidebar, type Page } from "./components/Sidebar";
@@ -81,6 +82,7 @@ export default function App() {
   const [boot, setBoot] = useState(0);
   /** null until known; false shows the sign-in screen instead of the pages. */
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const watchSync = useWatchSync(signedIn);
 
   const setPrefs = useCallback((patch: Partial<Prefs>) => {
     setPrefsState((p) => {
@@ -404,7 +406,7 @@ export default function App() {
                     }}
                   />
                 )}
-                {page === "settings" && <Settings writes={writes} toast={notify} onChanged={refresh} updates={updates} />}
+                {page === "settings" && <Settings writes={writes} toast={notify} onChanged={refresh} updates={updates} watchSync={watchSync} />}
               </div>
             )}
           </main>

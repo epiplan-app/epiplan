@@ -165,6 +165,9 @@ export const api = {
   /** Installs the update found by the last check (the app restarts on Linux). */
   updateInstall: () => invoke<void>("update_install"),
   updateOpenPage: () => invoke<void>("update_open_page"),
+  /** Android: sends my next activities to the paired Wear OS watch. */
+  wearSync: () => invoke<void>("wear_sync"),
+  wearWatches: () => invoke<string[]>("wear_watches"),
   teamsSetTodo:(enabled: boolean) => invoke<void>("teams_set_todo", { enabled }),
   teamsPosts: () => invoke<TeamsPost[]>("teams_posts"),
   teamsAuto: () => invoke<AutoPick>("teams_auto"),

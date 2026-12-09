@@ -14,6 +14,39 @@ propose de les installer : sur Linux le binaire est remplacé et l'appli redéma
 système d'installation demande de confirmer, sur iPhone SideStore prend le relais. Seuls les
 fichiers des releases de ce dépôt sont téléchargés.
 
+## Montre (Wear OS)
+
+Une appli compagnon pour les montres Wear OS 3 et plus (Pixel Watch, Galaxy Watch 4 et plus…) :
+une tuile « Prochain cours » (avec le compte à rebours), une tuile « Planning du jour », une
+complication pour le cadran et une liste. La montre ne se connecte à rien : le téléphone lui envoie
+ton planning (inscrit, 40 jours) depuis l'appli Epiplan, à l'ouverture, toutes les 10 minutes
+tant qu'elle est ouverte, et avec Paramètres › Montre › Envoyer maintenant.
+
+Elle est dans les [Releases](https://github.com/epiplan-app/epiplan/releases) :
+`Epiplan-<version>-wear.apk`. Une montre n'a pas de navigateur ni de Play Store ici : on
+l'installe une fois depuis un ordinateur avec `adb`.
+
+1. Sur la montre : Réglages › Système › À propos › Versions, touche 7 fois « Numéro de build ».
+   Puis Réglages › Options pour les développeurs : active « Débogage ADB » et « Débogage via
+   Wi-Fi ».
+2. Dans « Débogage via Wi-Fi » › « Associer un nouvel appareil », la montre affiche une adresse et
+   un code. Sur l'ordinateur (téléphone et ordinateur sur le même Wi-Fi que la montre) :
+
+```sh
+adb pair <adresse:port-de-l'association> <code>
+adb connect <adresse:port-affiché-sur-l'écran-précédent>
+adb install Epiplan-<version>-wear.apk
+```
+
+3. Installe aussi l'appli téléphone (même version), ouvre-la et connecte-toi. Elle doit avoir le
+   même identifiant et la même signature que l'appli montre, ce qui est le cas des fichiers des
+   releases.
+4. Sur le cadran, appui long › Tuiles › ajoute « Prochain cours » ; pour la complication, appui
+   long › Modifier › choisis « Prochain cours ».
+
+La montre ne se met pas à jour toute seule (pas de Play Store) : pour la nouvelle version, refais
+la dernière commande `adb install -r`.
+
 ## iPhone
 
 Pas d'App Store : l'appli s'installe avec [SideStore](https://sidestore.io) (ou AltStore), qui la
