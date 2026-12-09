@@ -1,6 +1,6 @@
 # Journal des versions
 
-## 1.2.0 — à publier
+## 1.2.0 — 2026-12-09
 
 - **Montre Wear OS** : une appli compagnon (`wear/`) reprise d'Epiwatch, avec les mêmes tuiles (« Prochain cours », « Planning du jour »), la même complication et la même liste. Elle reçoit ton planning inscrit (40 jours) depuis l'appli Android, à l'ouverture, toutes les 10 minutes tant qu'elle est ouverte, et avec Paramètres › Montre › Envoyer maintenant. Fichier `Epiplan-<version>-wear.apk` dans les releases, à installer avec `adb` (voir le README).
 - La montre n'a ni connexion ni requêtes : tout passe par l'appli téléphone. Quand l'appli est fermée, la montre garde le dernier planning reçu et continue d'afficher le bon compte à rebours.
