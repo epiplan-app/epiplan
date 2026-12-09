@@ -45,14 +45,16 @@ impl Platform {
         }
     }
 
-    /// Name of the release file for this platform.
-    fn asset(self) -> Option<&'static str> {
+    /// Whether a release file is the one for this platform. The APKs carry the version
+    /// (`Epiplan-1.1.0-arm64.apk`), the others do not.
+    fn wants(self, name: &str) -> bool {
+        let name = name.to_ascii_lowercase();
         match self {
-            Platform::Linux => Some("epiplan-linux-x86_64"),
-            Platform::Android { arm64: true } => Some("epiplan-arm64.apk"),
-            Platform::Android { arm64: false } => Some("epiplan-universal.apk"),
-            Platform::Ios => Some("epiplan-ios-unsigned.ipa"),
-            Platform::Other => None,
+            Platform::Linux => name == "epiplan-linux-x86_64",
+            Platform::Android { arm64: true } => name.starts_with("epiplan-") && name.ends_with("-arm64.apk"),
+            Platform::Android { arm64: false } => name.starts_with("epiplan-") && name.ends_with("-universal.apk"),
+            Platform::Ios => name == "epiplan-ios-unsigned.ipa",
+            Platform::Other => false,
         }
     }
 
@@ -122,9 +124,10 @@ pub fn offer_from_release(release: &Value, current: &str, platform: Platform) ->
     if !is_newer(tag, current) {
         return None;
     }
-    let asset = platform.asset().and_then(|name| {
-        release.get("assets")?.as_array()?.iter().find(|a| a.get("name").and_then(Value::as_str) == Some(name))
-    });
+    let asset = release
+        .get("assets")
+        .and_then(Value::as_array)
+        .and_then(|list| list.iter().find(|a| a.get("name").and_then(Value::as_str).is_some_and(|n| platform.wants(n))));
     let url = asset
         .and_then(|a| a.get("browser_download_url")?.as_str())
         .filter(|u| u.starts_with(DOWNLOAD_PREFIX))
@@ -239,8 +242,8 @@ mod tests {
                 { "name": "epiplan-linux-x86_64",
                   "browser_download_url": format!("https://github.com/epiplan-app/epiplan/releases/download/{tag}/epiplan-linux-x86_64"),
                   "digest": "sha256:ABCDEF" },
-                { "name": "epiplan-arm64.apk",
-                  "browser_download_url": format!("https://github.com/epiplan-app/epiplan/releases/download/{tag}/epiplan-arm64.apk") },
+                { "name": "Epiplan-1.1.0-arm64.apk",
+                  "browser_download_url": format!("https://github.com/epiplan-app/epiplan/releases/download/{tag}/Epiplan-1.1.0-arm64.apk") },
                 { "name": "epiplan-ios-unsigned.ipa",
                   "browser_download_url": format!("https://github.com/epiplan-app/epiplan/releases/download/{tag}/epiplan-ios-unsigned.ipa") },
             ],
@@ -265,7 +268,7 @@ mod tests {
         assert!(offer.update.has_file);
         assert_eq!(offer.sha256.as_deref(), Some("abcdef"));
         let apk = offer_from_release(&release("v1.1.0"), "1.0.1", Platform::Android { arm64: true }).unwrap();
-        assert!(apk.url.unwrap().ends_with("epiplan-arm64.apk"));
+        assert!(apk.url.unwrap().ends_with("Epiplan-1.1.0-arm64.apk"));
         assert_eq!(apk.sha256, None);
     }
 
@@ -302,5 +305,21 @@ mod tests {
         let dest = std::env::temp_dir().join("epiplan-update-test-never-written");
         assert!(download(&offer, &dest, true, |_, _| {}).is_err());
         assert!(!dest.exists());
+    }
+
+    /// Against the real releases (network): `cargo test -p planning-core live -- --ignored`.
+    #[test]
+    #[ignore]
+    fn live_release_has_a_file_for_each_platform() {
+        for platform in [Platform::Linux, Platform::Android { arm64: true }, Platform::Android { arm64: false }, Platform::Ios] {
+            let offer = check("0.0.1", platform).unwrap().expect("a release newer than 0.0.1");
+            assert!(offer.update.has_file, "{platform:?}: no file in {}", offer.update.version);
+        }
+        // Download the smallest one and check it against GitHub's hash.
+        let offer = check("0.0.1", Platform::Ios).unwrap().unwrap();
+        let dest = std::env::temp_dir().join("epiplan-live-update-test.ipa");
+        download(&offer, &dest, true, |_, _| {}).unwrap();
+        assert!(std::fs::metadata(&dest).unwrap().len() > 1_000_000);
+        std::fs::remove_file(dest).unwrap();
     }
 }
