@@ -99,6 +99,14 @@ jobs:
           npx tauri android build --apk
           cp src-tauri/gen/android/app/build/outputs/apk/universal/release/*.apk out/epiplan-universal.apk
 
+      # The Wear OS app: its own Gradle project (wear/), same package name and signing key as the
+      # phone app, which is what lets the phone send it the planning.
+      - name: Build (Wear OS)
+        working-directory: wear
+        run: |
+          ./gradlew --no-daemon :app:assembleRelease
+          cp app/build/outputs/apk/release/*.apk ../out/epiplan-wear.apk
+
       - name: Check the signature
         if: env.ANDROID_KEYSTORE_PATH != ''
         run: |
@@ -122,4 +130,5 @@ jobs:
           version="${TAG#v}"
           mv out/epiplan-arm64.apk "out/Epiplan-${version}-arm64.apk"
           mv out/epiplan-universal.apk "out/Epiplan-${version}-universal.apk"
+          mv out/epiplan-wear.apk "out/Epiplan-${version}-wear.apk"
           gh release upload "$TAG" out/*.apk --clobber

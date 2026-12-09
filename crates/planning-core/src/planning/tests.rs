@@ -522,3 +522,32 @@ fn promotion_planning_asks_for_that_promotion_only() {
     assert!(promo[0].contains("promotions=PGE:2029"));
     assert!(!promo[0].contains("cursus=") && !promo[0].contains("semester="), "{}", promo[0]);
 }
+
+#[test]
+fn a_watch_event_prefers_my_slot_and_skips_calendar_entries() {
+    let ev = json!({
+        "id": 42, "activityInstanceId": 7, "fullTitle": "Oral", "unitCode": "B-PRO-100", "unitName": "Pro",
+        "startDate": "2026-12-10T08:00:00.000Z", "endDate": "2026-12-10T12:00:00.000Z",
+        "mySlotStartDate": "2026-12-10T09:30:00.000Z", "mySlotEndDate": "2026-12-10T09:50:00.000Z",
+        "rooms": [{ "name": "A1" }, { "name": "B2" }], "isExam": true
+    });
+    let w = watch_event(&ev).unwrap();
+    assert_eq!((w.id, w.title.as_str(), w.is_exam), (42, "Oral", true));
+    assert_eq!(w.room.as_deref(), Some("A1, B2"));
+    assert_eq!(w.end - w.start, 20 * 60_000);
+    assert_eq!(w.module_code.as_deref(), Some("B-PRO-100"));
+
+    let mut calendar = ev.clone();
+    calendar["isCalendarEvent"] = json!(true);
+    assert!(watch_event(&calendar).is_none());
+    let mut no_activity = ev.clone();
+    no_activity["activityInstanceId"] = Value::Null;
+    assert!(watch_event(&no_activity).is_none());
+    let mut plain = ev;
+    plain["mySlotStartDate"] = Value::Null;
+    plain["mySlotEndDate"] = Value::Null;
+    plain["rooms"] = json!([]);
+    let w = watch_event(&plain).unwrap();
+    assert_eq!(w.end - w.start, 4 * 3_600_000);
+    assert_eq!(w.room, None);
+}

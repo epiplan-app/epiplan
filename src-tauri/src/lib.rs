@@ -12,6 +12,7 @@ mod mouli;
 mod reminder;
 mod teams;
 mod update;
+mod wear;
 mod workspace;
 
 use std::collections::HashMap;
@@ -471,7 +472,7 @@ pub fn launch() {
     #[cfg(mobile)]
     let builder = builder.plugin(tauri_plugin_opener::init()).plugin(login::init());
     #[cfg(target_os = "android")]
-    let builder = builder.plugin(update::mobile::init());
+    let builder = builder.plugin(update::mobile::init()).plugin(wear::mobile::init());
     let builder = builder
         .plugin(tauri_plugin_notification::init())
         .manage(Shared::default())
@@ -500,6 +501,8 @@ pub fn launch() {
             update::update_check,
             update::update_install,
             update::update_open_page,
+            wear::wear_sync,
+            wear::wear_watches,
             login::login,
             login::logout,
             login::auth_status,

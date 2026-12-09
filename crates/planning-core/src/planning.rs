@@ -757,5 +757,90 @@ pub(crate) fn unregister_with(
     Ok(guarded_write(c, gate, "unregister_event", event_id, reason, dry_run, plan, Method::DELETE, &path))
 }
 
+// ---------- the watch ----------
+
+/// One activity as the Wear OS app shows it (its own model, `PlanEvent` in `wear/`): times are
+/// epoch milliseconds.
+#[derive(Debug, Clone, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct WatchEvent {
+    pub id: i64,
+    pub title: String,
+    pub module_code: Option<String>,
+    pub module_name: Option<String>,
+    pub start: i64,
+    pub end: i64,
+    pub room: Option<String>,
+    pub is_exam: bool,
+}
+
+/// What the phone sends to the watch (`PlanSnapshot` in `wear/`).
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WatchSnapshot {
+    pub events: Vec<WatchEvent>,
+    pub synced_at: i64,
+    pub login: Option<String>,
+}
+
+fn opt_field(v: &Value, key: &str) -> Option<String> {
+    Some(str_field(v, key)).filter(|s| !s.is_empty())
+}
+
+/// An `/events` item as a watch activity. Calendar entries and items without an activity are
+/// left out; a slot (oral, defense) has its own time, mine rather than the activity window.
+fn watch_event(ev: &Value) -> Option<WatchEvent> {
+    if ev["isCalendarEvent"].as_bool() == Some(true) || ev["activityInstanceId"].is_null() {
+        return None;
+    }
+    let time = |slot: &str, whole: &str| {
+        let text = opt_field(ev, slot).or_else(|| opt_field(ev, whole))?;
+        parse_any(&text).ok().map(|t| t.timestamp_millis())
+    };
+    let rooms: Vec<String> = ev["rooms"]
+        .as_array()
+        .map(|r| r.iter().filter_map(|room| room["name"].as_str().map(str::to_string)).collect())
+        .unwrap_or_default();
+    Some(WatchEvent {
+        id: ev["id"].as_i64()?,
+        title: ["fullTitle", "activityName", "title"].iter().find_map(|k| opt_field(ev, k)).unwrap_or_default(),
+        module_code: opt_field(ev, "unitCode"),
+        module_name: opt_field(ev, "unitName"),
+        start: time("mySlotStartDate", "startDate")?,
+        end: time("mySlotEndDate", "endDate")?,
+        room: Some(rooms.join(", ")).filter(|r| !r.is_empty()),
+        is_exam: ev["isExam"].as_bool() == Some(true),
+    })
+}
+
+/// My registered activities from 6 hours ago to 40 days ahead, for the watch.
+pub fn watch_snapshot(c: &Client, now: DateTime<Utc>) -> Result<WatchSnapshot, String> {
+    let p = c.profile()?;
+    let (cursus, semester) = (profile_field(&p, "cursus"), profile_field(&p, "semester"));
+    let (from, to) = (now - Duration::hours(6), now + Duration::days(40));
+    let mut events: Vec<WatchEvent> = Vec::new();
+    let mut cur = from;
+    while cur < to {
+        let next = std::cmp::min(cur + Duration::days(WINDOW_DAYS), to);
+        let items = c
+            .get(
+                "/events",
+                &[
+                    ("startDate", api_time(cur)),
+                    ("endDate", api_time(next)),
+                    ("registered", "me".into()),
+                    ("cursus", cursus.clone()),
+                    ("semester", semester.clone()),
+                ],
+            )
+            .map_err(|e| e.to_string())?;
+        events.extend(array(items).iter().filter_map(watch_event));
+        cur = next;
+    }
+    events.sort_by_key(|e| (e.start, e.id));
+    events.dedup_by_key(|e| e.id);
+    Ok(WatchSnapshot { events, synced_at: now.timestamp_millis(), login: opt_field(&p, "login") })
+}
+
 #[cfg(test)]
 mod tests;
