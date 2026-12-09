@@ -1,6 +1,6 @@
 # Journal des versions
 
-## 1.1.0 — à publier
+## 1.1.0 — 2026-12-09
 
 - **Mises à jour dans l'appli** : au démarrage, puis toutes les 6 heures, Epiplan cherche une nouvelle version sur GitHub et affiche « Nouvelle mise à jour trouvée » avec les notes de la version. Boutons « Installer », « Plus tard » et « Ignorer cette version ». Paramètres › Mises à jour : « Chercher maintenant » et un interrupteur pour la recherche automatique.
 - **Linux** : le binaire est téléchargé, vérifié (empreinte SHA-256 donnée par GitHub), remplace l'ancien, et l'appli redémarre. Pour un AppImage ou un paquet (.deb, .rpm), la popup renvoie vers la page de la release.
