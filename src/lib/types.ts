@@ -337,3 +337,16 @@ export interface ArchiveEvent {
   to: string | null;
   error: string | null;
 }
+
+/** A newer release (see src-tauri/src/update.rs). */
+export interface UpdateInfo {
+  version: string;
+  current: string;
+  /** Release notes, Markdown. */
+  notes: string;
+  /** The release page. */
+  page: string;
+  platform: "linux" | "android" | "ios" | "other";
+  /** False when the release has no file for this device: only the page can be offered. */
+  hasFile: boolean;
+}

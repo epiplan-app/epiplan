@@ -11,6 +11,7 @@ mod login;
 mod mouli;
 mod reminder;
 mod teams;
+mod update;
 mod workspace;
 
 use std::collections::HashMap;
@@ -360,7 +361,7 @@ fn open_in_browser(_app: &AppHandle, url: &str) -> Result<(), String> {
 
 /// Android: the system picks the app for the address (browser, Teams, PDF viewer).
 #[cfg(mobile)]
-fn open_in_browser(app: &AppHandle, url: &str) -> Result<(), String> {
+pub(crate) fn open_in_browser(app: &AppHandle, url: &str) -> Result<(), String> {
     use tauri_plugin_opener::OpenerExt;
     app.opener().open_url(url, None::<&str>).map_err(|e| e.to_string())
 }
@@ -469,9 +470,12 @@ pub fn launch() {
         );
     #[cfg(mobile)]
     let builder = builder.plugin(tauri_plugin_opener::init()).plugin(login::init());
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(update::mobile::init());
     let builder = builder
         .plugin(tauri_plugin_notification::init())
         .manage(Shared::default())
+        .manage(update::UpdateState::default())
         .manage(login::LoginState::default())
         .manage(AttendeeCache::default())
         .manage(reminder::Current::default())
@@ -493,6 +497,9 @@ pub fn launch() {
             person_week,
             promotion_week,
             clear_cache,
+            update::update_check,
+            update::update_install,
+            update::update_open_page,
             login::login,
             login::logout,
             login::auth_status,
